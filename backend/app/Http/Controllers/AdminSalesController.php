@@ -8,7 +8,6 @@ use App\Http\Requests\DashboardRequest;
 use App\Http\Requests\SalesReportRequest;
 use App\Http\Resources\LowStockResource;
 use App\Http\Resources\SalesOrderResource;
-use App\Models\Order;
 use App\Models\ProductUnit;
 use App\Services\DashboardAnalytics;
 use App\Services\SalesReport;
@@ -20,12 +19,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminSalesController extends Controller
 {
-    public function dashboard(SalesReport $sales, StoreProfile $profile): JsonResponse
+    public function dashboard(DashboardRequest $request, SalesReport $sales, StoreProfile $profile): JsonResponse
     {
+        $sales->channel = $request->channel;
         $today = CarbonImmutable::now(SalesReport::TIMEZONE)->startOfDay();
         $end = $today->addDay();
         $threshold = $profile->get()['low_stock_threshold'];
-        $pending = Order::query()->where('status', OrderStatus::Pending->value);
+        $pending = $sales->orders()->where('status', OrderStatus::Pending->value);
         $low = ProductUnit::query()->inActiveCatalog()->where('stock', '<=', $threshold);
 
         return response()->json(['data' => [
@@ -53,6 +53,7 @@ class AdminSalesController extends Controller
 
     public function analytics(DashboardRequest $request, DashboardAnalytics $analytics, StoreProfile $profile): JsonResponse
     {
+        $analytics->channel($request->channel);
         $day = CarbonImmutable::now(SalesReport::TIMEZONE)->startOfDay();
         $category = $request->validated('category_id');
 
@@ -67,31 +68,37 @@ class AdminSalesController extends Controller
 
     public function report(SalesReportRequest $request, SalesReport $sales): AnonymousResourceCollection
     {
+        $sales->channel = $request->channel;
         $query = $sales->forDates($request->validated('from'), $request->validated('to'));
         $summary = $sales->summary($query);
 
-        return SalesOrderResource::collection($query->latest('completed_at')->latest('id')->paginate(25))
-            ->additional(['summary' => $summary]);
+        $breakdown = $sales->breakdown($query, $request->from, $request->to);
+
+        return SalesOrderResource::collection($query->with('cashier')->latest('completed_at')->latest('id')->paginate(25))
+            ->additional(['summary' => $summary, 'breakdown' => $breakdown]);
     }
 
     public function export(SalesReportRequest $request, SalesReport $sales): StreamedResponse
     {
+        $sales->channel = $request->channel;
         $from = $request->validated('from');
         $to = $request->validated('to');
-        $query = $sales->forDates($from, $to)->orderBy('completed_at')->orderBy('id');
+        $query = $sales->forDates($from, $to)->with('cashier')->orderBy('completed_at')->orderBy('id');
 
         return response()->streamDownload(function () use ($query): void {
             $stream = fopen('php://output', 'wb');
             fwrite($stream, "\xEF\xBB\xBF");
-            fputcsv($stream, ['Kode order', 'Selesai (WIB)', 'Pelanggan', 'Penerimaan', 'Pembayaran', 'Subtotal', 'Ongkir', 'Total'], escape: '');
+            fputcsv($stream, ['Kode order', 'Selesai (WIB)', 'Pelanggan', 'Penerimaan', 'Pembayaran', 'Subtotal', 'Ongkir', 'Total', 'Channel', 'Kasir'], escape: '');
             foreach ($query->lazy(500) as $order) {
                 fputcsv($stream, [
                     $order->code,
                     $order->completed_at->setTimezone(SalesReport::TIMEZONE)->format('Y-m-d H:i:s'),
                     $this->csvText($order->customer_name),
                     $order->fulfillment === 'delivery' ? 'Diantar' : 'Ambil di toko',
-                    $order->payment_method === 'transfer' ? 'Transfer' : 'COD',
-                    $order->subtotal, $order->shipping_fee, $order->total,
+                    match ($order->payment_method) {
+                        'transfer' => 'Transfer', 'cash' => 'Tunai','debit' => 'Debit','split' => 'Campuran','qris' => 'QRIS', default => 'COD'
+                    },
+                    $order->subtotal, $order->shipping_fee, $order->total, $order->channel, $this->csvText($order->cashier?->name ?? ''),
                 ], escape: '');
             }
             fclose($stream);

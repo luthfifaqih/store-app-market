@@ -23,8 +23,19 @@ export function ShopSupport({ contactOnly = false }: { contactOnly?: boolean }) 
   const categories=useQuery({queryKey:["categories"],queryFn:()=>api<{data:Category[]}>("/categories"),enabled:!contactOnly}).data?.data;
   const [up,setUp]=useState(false);
   useEffect(()=>{const check=()=>setUp(window.scrollY>600);window.addEventListener("scroll",check,{passive:true});return ()=>window.removeEventListener("scroll",check)},[]);
-  const contact = <><p>{profile?.address || "Alamat toko belum dicantumkan."}</p>
-    {profile?.hours && <p>{profile.hours}</p>}
+  const contact = <>
+    <p>{profile?.address || "Toko Sarbini"}</p>
+    {!contactOnly && <iframe
+      className="shop-footer-map"
+      title="Lokasi Toko Sarbini di Google Maps"
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.5808469739222!2d107.25208087553445!3d-6.186806493800733!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e698199e22a1bf1%3A0xd8cc5efc34c4b4cd!2sToko%20Sarbini!5e0!3m2!1sid!2sid!4v1794992931584!5m2!1sid!2sid"
+      width={600}
+      height={450}
+      allowFullScreen
+      loading="lazy"
+      referrerPolicy="strict-origin-when-cross-origin"
+    />}
+    <p>Jam buka: {profile?.hours || "09:00 – 17:00"}</p>
     {profile?.phone && <a className="text-link" href={"tel:" + profile.phone}>{profile.phone}</a>}
     <WhatsAppButton number={profile?.whatsapp} /></>;
   if (contactOnly) return <div className="shop-contact">{contact}</div>;

@@ -2,7 +2,8 @@
 
 return [
     'promo_ends_at' => env('STORE_PROMO_ENDS_AT'),
-    'hours' => env('STORE_HOURS'),
+    'cashier_password' => env('SEED_CASHIER_PASSWORD'),
+    'hours' => env('STORE_HOURS') ?: '09:00 – 17:00',
     'info_bar' => env('STORE_INFO_BAR'),
     'seed_admin' => [
         'email' => env('SEED_ADMIN_EMAIL', 'admin@pasarsembako.test'),

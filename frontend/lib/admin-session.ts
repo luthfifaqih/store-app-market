@@ -12,6 +12,7 @@ export async function getAdminData<T>(path: string): Promise<T> {
   const response = await fetchServerApi("/admin" + path, {
     headers: { Accept: "application/json", Origin: process.env.ADMIN_FRONTEND_ORIGIN || "http://localhost:3000", Cookie: cookie },
   }, true).catch(() => { throw new AdminBackendUnavailable(); });
+  if (response.status === 403 && path === "/me") redirect("/kasir");
   if (response.status === 401 || response.status === 403) redirect("/admin/login");
   if (response.status === 404 && path !== "/me") notFound();
   if (!response.ok) throw new AdminBackendUnavailable();

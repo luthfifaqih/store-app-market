@@ -12,7 +12,7 @@ class Order extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['code', 'customer_name', 'phone', 'status', 'fulfillment', 'shipping_zone_id', 'zone_name', 'address', 'note', 'subtotal', 'shipping_fee', 'total', 'payment_method', 'payment_status', 'proof_path', 'completed_at'];
+    protected $fillable = ['code', 'customer_name', 'phone', 'status', 'fulfillment', 'shipping_zone_id', 'zone_name', 'address', 'note', 'subtotal', 'shipping_fee', 'total', 'payment_method', 'payment_status', 'proof_path', 'completed_at', 'cash_received'];
 
     protected function casts(): array
     {
@@ -22,6 +22,16 @@ class Order extends Model
     public function deliveryZone(): BelongsTo
     {
         return $this->belongsTo(DeliveryZone::class, 'shipping_zone_id');
+    }
+
+    public function cashier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cashier_id');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
     }
 
     public function items(): HasMany

@@ -11,6 +11,7 @@ class AdminListRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'channel' => ['nullable', 'in:online,pos'],
             'status' => ['sometimes', Rule::enum(OrderStatus::class)],
             'search' => ['sometimes', 'string', 'max:100'],
             'category_id' => ['sometimes', 'integer', 'min:1'],

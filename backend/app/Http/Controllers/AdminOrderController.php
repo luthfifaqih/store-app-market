@@ -18,7 +18,7 @@ class AdminOrderController extends Controller
 {
     public function index(AdminListRequest $request): AnonymousResourceCollection
     {
-        return OrderResource::collection(Order::query()->with('items')
+        return OrderResource::collection(Order::query()->with('items', 'cashier', 'payments')->when($request->channel, fn ($q) => $q->where('channel', $request->channel))
             ->when($request->validated('status'), fn ($query, $status) => $query->where('status', $status))
             ->when($request->validated('payment_method'), fn ($query, $method) => $query->where('payment_method', $method))
             ->when($request->validated('payment_status'), fn ($query, $status) => $query->where('payment_status', $status))
@@ -29,11 +29,13 @@ class AdminOrderController extends Controller
 
     public function show(Order $order): OrderResource
     {
-        return new OrderResource($order->load('items'));
+        return new OrderResource($order->load('items', 'cashier', 'payments'));
     }
 
     public function status(StatusRequest $request, Order $order, OrderService $orders): OrderResource
     {
+        abort_if($order->channel === 'pos', 403, 'Gunakan prosedur void atau retur kasir.');
+
         return new OrderResource($orders->transition($order, OrderStatus::from($request->validated('status')), $request->user()));
     }
 

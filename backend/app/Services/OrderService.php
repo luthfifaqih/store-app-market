@@ -19,12 +19,12 @@ class OrderService
 {
     public function __construct(private StockService $stock) {}
 
-    public function quote(array $data, ?Cart $cart = null): array
+    public function quote(array $data, ?Cart $cart = null, bool $lock = false): array
     {
         $data = $this->withCartLines($data, $cart);
-        $units = $this->units(array_column($data['items'], 'product_unit_id'), false);
+        $units = $this->units(array_column($data['items'], 'product_unit_id'), $lock);
 
-        return $this->calculate($data, $units, false);
+        return $this->calculate($data, $units, $lock);
     }
 
     public function checkout(array $data, ?Cart $cart = null): Order
@@ -138,7 +138,7 @@ class OrderService
             $categoryQuery->sharedLock();
         }
         $categories = $categoryQuery->pluck('active', 'id');
-        $units->load('tiers');
+        $units->load(['tiers' => fn ($query) => $query->when($lock, fn ($q) => $q->sharedLock())]);
         $items = [];
         $subtotal = 0;
         foreach ($data['items'] as $line) {

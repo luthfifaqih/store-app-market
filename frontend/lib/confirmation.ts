@@ -1,3 +1,4 @@
+import { methodName } from "@/lib/payment-method";
 import { z } from "zod";
 import { rupiah } from "@/lib/api";
 import type { Order } from "@/lib/types";
@@ -6,7 +7,7 @@ const schema = z.object({
   code: z.string().regex(/^PS-[A-F0-9]{16}$/),
   total: z.number().int().nonnegative(),
   fulfillment: z.enum(["pickup", "delivery"]),
-  payment_method: z.enum(["cod", "transfer"]),
+  payment_method: z.enum(["cod", "transfer", "cash","debit","split","qris"]),
   payment_status: z.enum(["menunggu", "ditinjau", "terverifikasi", "ditolak"]).optional(),
   store_whatsapp: z.string().nullable().optional(),
   transfer: z.object({ bank: z.string().nullable(), account: z.string().nullable(), holder: z.string().nullable() }).nullable().optional(),
@@ -42,7 +43,7 @@ export function storeWhatsAppLink(order: ConfirmationOrder): string | null {
     "Kode pesanan: " + order.code,
     "Total: " + rupiah(order.total),
     "Penerimaan: " + (order.fulfillment === "pickup" ? "Ambil di toko" : "Diantar"),
-    "Pembayaran: " + (order.payment_method === "transfer" ? "Transfer bank" : "COD"),
+    "Pembayaran: " + methodName[order.payment_method],
     "",
     "Terima kasih.",
   ].join("\n");

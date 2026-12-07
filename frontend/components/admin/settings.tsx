@@ -14,6 +14,7 @@ import { api } from "@/lib/api";
 import type { StoreProfile } from "@/lib/admin";
 
 const schema = z.object({
+  pos_rounding:z.number().int(),pos_discount_limit:z.number().int().min(0).max(100),pos_return_days:z.number().int().min(0).max(365),receipt_width:z.number().int(),receipt_footer:z.string().max(200),qris_url:z.string().max(500),
   name: z.string().trim().min(1, "Isi nama toko.").max(120),
   address: z.string().trim().max(500),
   phone: z.string().trim().regex(/^(?:\+?[0-9 ()-]{6,25})?$/, "Masukkan nomor telepon yang valid."),
@@ -38,6 +39,7 @@ export function AdminSettings() {
 
 function toValues(profile: StoreProfile): Values {
   return {
+    pos_rounding:Number(profile.pos_rounding),pos_discount_limit:Number(profile.pos_discount_limit),pos_return_days:Number(profile.pos_return_days),receipt_width:Number(profile.receipt_width),receipt_footer:profile.receipt_footer??"",qris_url:profile.qris_url??"",
     name: profile.name, address: profile.address ?? "", phone: profile.phone ?? "", whatsapp: profile.whatsapp ?? "",
     low_stock_threshold: profile.low_stock_threshold, transfer_bank: profile.transfer_bank ?? "",
     transfer_account: profile.transfer_account ?? "", transfer_holder: profile.transfer_holder ?? "",
@@ -74,6 +76,13 @@ function SettingsForm({ profile }: { profile: StoreProfile }) {
       </Card>
     </div>
     
+    <Card className="panel form-stack"><h2>Kasir dan struk</h2>
+      <Field label="Pembulatan ke Rupiah terdekat"><select className="control" {...form.register("pos_rounding",{valueAsNumber:true})}>{[1,50,100,500,1000].map(v=><option key={v}>{v}</option>)}</select></Field>
+      <Field label="Batas diskon kasir (%)"><Input type="number" {...form.register("pos_discount_limit",{valueAsNumber:true})}/></Field>
+      <Field label="Batas hari retur"><Input type="number" {...form.register("pos_return_days",{valueAsNumber:true})}/></Field>
+      <Field label="Lebar struk (mm)"><select className="control" {...form.register("receipt_width",{valueAsNumber:true})}><option>58</option><option>80</option></select></Field>
+      <Field label="Pesan di bawah struk"><Input {...form.register("receipt_footer")}/></Field>
+      <Field label="URL gambar QRIS (HTTPS)"><Input type="url" {...form.register("qris_url")}/></Field></Card>
     <Button type="submit" className="justify-self-start" disabled={save.isPending || !form.formState.isDirty}>{save.isPending ? "Menyimpan…" : "Simpan pengaturan"}</Button>
   </form>;
 }

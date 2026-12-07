@@ -1,3 +1,4 @@
+import { methodName } from "@/lib/payment-method";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { paymentName, rupiah, statusName } from "@/lib/api";
@@ -37,9 +38,9 @@ function PrintableOrder({ order, store, invoice, title }: { order: Order; store:
       <div><h1>{title}</h1><strong>{order.code}</strong><p>{dateWib(order.created_at, true)} WIB</p></div>
     </header>
     <dl className="print-addresses">
-      <div><dt>Penerima</dt><dd>{order.customer_name}</dd><dd>+{order.phone}</dd>{order.address && <dd className="whitespace-pre-line">{order.address}</dd>}</div>
+      <div><dt>Penerima</dt><dd>{order.customer_name}</dd>{order.phone && <dd>+{order.phone}</dd>}{order.address && <dd className="whitespace-pre-line">{order.address}</dd>}</div>
       <div><dt>Penerimaan</dt><dd>{order.fulfillment === "pickup" ? "Ambil di toko" : order.zone_name || "Diantar"}</dd><dd>{statusName[order.status]}</dd>
-        {invoice && <dd>{order.payment_method === "transfer" ? "Transfer bank" : "COD"} · {paymentName[order.payment_status]}</dd>}</div>
+        {invoice && <dd>{methodName[order.payment_method]} · {paymentName[order.payment_status]}</dd>}</div>
     </dl>
     <table className="data-table print-items">
       <thead><tr><th>Barang</th><th>Satuan</th><th>Jumlah</th>{invoice && <><th>Harga satuan</th><th>Subtotal</th></>}</tr></thead>
@@ -51,7 +52,17 @@ function PrintableOrder({ order, store, invoice, title }: { order: Order; store:
     {invoice ? <dl className="print-totals">
       <div><dt>Subtotal produk</dt><dd>{rupiah(order.subtotal)}</dd></div>
       <div><dt>Ongkir</dt><dd>{rupiah(order.shipping_fee)}</dd></div>
+      {!!order.discount_amount && <div><dt>Diskon</dt><dd>−{rupiah(order.discount_amount)}</dd></div>}
+      {!!order.rounding_amount && <div><dt>Pembulatan</dt><dd>{rupiah(order.rounding_amount)}</dd></div>}
       <div><dt>Total</dt><dd>{rupiah(order.total)}</dd></div>
+      {order.payments?.map(payment => <div key={payment.method}><dt>{methodName[payment.method]}</dt><dd>{rupiah(payment.amount)}</dd></div>)}
+      {order.paid_amount != null ? <>
+        <div><dt>Total diterima</dt><dd>{rupiah(order.paid_amount)}</dd></div>
+        <div><dt>Kembalian</dt><dd>{rupiah(order.change_amount ?? 0)}</dd></div>
+      </> : order.cash_received != null && <>
+        <div><dt>Tunai diterima</dt><dd>{rupiah(order.cash_received)}</dd></div>
+        <div><dt>Kembalian</dt><dd>{rupiah(order.cash_received - order.total)}</dd></div>
+      </>}
     </dl> : <div className="print-signatures"><div>Diserahkan oleh</div><div>Diterima oleh</div></div>}
   </article>;
 }

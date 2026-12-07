@@ -22,21 +22,24 @@ const sequence: Partial<Record<OrderStatus, OrderStatus>> = {
 export function AdminOrders({ initialOrder, initialStatus = "", paymentOnly = false }: {
   initialOrder?: number; initialStatus?: string; paymentOnly?: boolean;
 }) {
+  const [channel,setChannel]=useState("");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(initialStatus);
   const [selected, setSelected] = useState<number | undefined>(initialOrder);
   const term = useDeferredValue(search.trim());
   const params = new URLSearchParams({ page: String(page) });
+  if(channel) params.set("channel",channel);
   if (term) params.set("search", term);
   if (paymentOnly) params.set("payment_method", "transfer");
   if (status) params.set(paymentOnly ? "payment_status" : "status", status);
-  const query = useQuery({ queryKey: ["admin", "orders", paymentOnly, term, status, page], queryFn: () => api<Collection<Order>>("/admin/orders?" + params, "GET", undefined, true) });
+  const query = useQuery({ queryKey: ["admin", "orders", paymentOnly, channel, term, status, page], queryFn: () => api<Collection<Order>>("/admin/orders?" + params, "GET", undefined, true) });
   const statusOptions = Object.entries(paymentOnly ? paymentName : statusName).map(([value, label]) => ({ value, label }));
 
   return <>
     <section className="admin-panel">
       <div className="admin-toolbar admin-content-toolbar">
+        <PillSelect label="Channel" value={channel} onChange={v=>{setChannel(v);setPage(1);}} options={[{value:"",label:"Semua channel"},{value:"online",label:"Online"},{value:"pos",label:"Kasir"}]}/>
         <SearchField label="Cari kode atau pelanggan" value={search} onChange={(value) => { setSearch(value); setPage(1); }} />
         <PillSelect label={paymentOnly ? "Status pembayaran" : "Status pesanan"} value={status} options={[{ value: "", label: "Semua status" }, ...statusOptions]}
           onChange={(value) => { setStatus(value); setPage(1); }} />
@@ -44,10 +47,10 @@ export function AdminOrders({ initialOrder, initialStatus = "", paymentOnly = fa
       {query.isPending && <SkeletonCard />}
       {query.isError && <Failure error={query.error} retry={() => query.refetch()} />}
       {query.data && (query.data.data.length ? <>
-        <DataTable label={paymentOnly ? "Pembayaran transfer" : "Pesanan masuk"} headings={["Pesanan", "Status", "Total", "Aksi"]}>
+        <DataTable label={paymentOnly ? "Pembayaran transfer" : "Pesanan masuk"} headings={["Pesanan", "Channel / Kasir", "Status", "Total", "Aksi"]}>
           {query.data.data.map((order) => <tr key={order.id}>
             <td><strong className="whitespace-nowrap">{order.code}</strong><p>{order.customer_name}</p></td>
-            <td><StatusBadge status={paymentOnly ? order.payment_status : order.status} /></td>
+            <td>{order.channel==="pos"?"Kasir":"Online"}<p>{order.cashier_name}</p></td><td><StatusBadge status={paymentOnly ? order.payment_status : order.status} /></td>
             <td className="whitespace-nowrap">{rupiah(order.total)}</td>
             <td><Button variant="outline" aria-label={"Detail pesanan " + order.code} onClick={() => setSelected(order.id)}><ArrowUpRight size={17} aria-hidden /></Button></td>
           </tr>)}
@@ -94,7 +97,8 @@ function AdminOrder({ id }: { id: number }) {
   }
   return <div>
     <OrderDetails order={order} />
-    <p className="mt-3 text-sm">Kontak pemesan <a className="underline" href={`tel:+${order.phone}`}>+{order.phone}</a></p>
+    {order.shift_id && <div><p>Shift #{order.shift_id} · {order.cashier_name}</p>{order.payments?.map(p=><p key={p.method}>{p.method} · {rupiah(p.amount)}</p>)}<Link className="admin-record-link" href={"/kasir/struk/"+order.id}>Cetak ulang struk</Link></div>}
+    {order.phone && <p className="mt-3 text-sm">Kontak pemesan <a className="underline" href={`tel:+${order.phone}`}>+{order.phone}</a></p>}
     <div className="mt-4 flex flex-wrap gap-2">
       <Button variant="outline" asChild><Link href={"/admin/pesanan/" + id + "/invoice"}><Printer size={16} aria-hidden /> Invoice</Link></Button>
       <Button variant="outline" asChild><Link href={"/admin/pesanan/" + id + "/surat-jalan"}><Printer size={16} aria-hidden /> Surat jalan</Link></Button>

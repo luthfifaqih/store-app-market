@@ -11,7 +11,7 @@ import type { Collection, Movement } from "@/lib/types";
 import { DataTable, EmptyState, PageHeader, PillSelect, SearchField, SkeletonCard } from "./primitives";
 import { ProductThumb } from "./product-thumb";
 
-const reasonNames: Record<string, string> = { stok_awal: "Stok awal", pesanan: "Pesanan", pembatalan: "Pembatalan", penyesuaian: "Penyesuaian" };
+const reasonNames: Record<string, string> = { pos_sale:"Penjualan kasir",pos_return:"Retur kasir",pos_void:"Void kasir",stok_awal: "Stok awal", pesanan: "Pesanan", pembatalan: "Pembatalan", penyesuaian: "Penyesuaian" };
 
 export function AdminStock({ unitId, low }: { unitId?: number; low: boolean }) {
   return <>

@@ -90,5 +90,6 @@ class DatabaseSeeder extends Seeder
             'image_url' => $frontend.'/hero.webp', 'link_url' => $frontend.'/#katalog',
         ]);
         Setting::firstOrCreate(['key' => 'store_profile'], ['value' => ['name' => 'Pasar Sembako', 'currency' => 'IDR']]);
+        $this->call(PosSeeder::class);
     }
 }

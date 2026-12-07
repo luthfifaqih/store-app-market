@@ -12,7 +12,7 @@ class ProductUnit extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['product_id', 'name', 'price', 'stock', 'fractional', 'active'];
+    protected $fillable = ['product_id', 'barcode', 'name', 'price', 'stock', 'fractional', 'active'];
 
     protected function casts(): array
     {

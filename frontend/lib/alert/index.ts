@@ -13,7 +13,7 @@ async function fire(options: SweetAlertOptions, danger = false) {
   const cleanup = new Promise<void>(resolve => { disposed = resolve; });
   const result = await Swal.fire({
     target, heightAuto: false, scrollbarPadding: false, buttonsStyling: false,
-    keydownListenerCapture: true, confirmButtonText: "Tutup", cancelButtonText: "Batal",
+    keydownListenerCapture: !!document.querySelector(".admin-dialog"), confirmButtonText: "Tutup", cancelButtonText: "Batal",
     customClass: { container: "store-alert-layer", popup: "store-alert", confirmButton: danger ? "store-alert-danger" : "store-alert-primary", cancelButton: "store-alert-cancel" },
     ...options,
     didDestroy: disposed,
@@ -49,11 +49,11 @@ async function handleError(error: unknown, options: Partial<LoadingOptions> = {}
     const focus = options.onInvalid?.(p.fields ?? {});
     await validation(Object.keys(p.fields ?? {}).length ? p.fields : { Formulir: p.message }, options.errorTitle);
     if (typeof focus === "function") focus();
-  } else if ((p.status === 401 || p.status === 419) && location.pathname.startsWith("/admin") && location.pathname !== "/admin/login") {
-    sessionWarning ??= message("warning","Sesi berakhir, silakan login lagi").then(() => location.replace("/admin/login"));
+  } else if ((p.status === 401 || p.status === 419) && (location.pathname.startsWith("/admin") || location.pathname.startsWith("/kasir")) && location.pathname !== "/admin/login") {
+    sessionWarning ??= message("warning","Sesi berakhir, silakan login lagi").then(() => location.replace(location.pathname.startsWith("/kasir") ? "/admin/login?tujuan=kasir" : "/admin/login"));
     await sessionWarning;
   } else if (p.status === 403) await message("error","Anda tidak memiliki akses");
-  else if (p.status === 409) await message("warning","Periksa ketersediaan barang",Object.values(p.fields ?? {}).flat().join("\n") || p.message);
+  else if (p.status === 409) await message("warning",p.fields?.items ? "Periksa ketersediaan barang" : "Transaksi belum dapat diproses",Object.values(p.fields ?? {}).flat().join("\n") || p.message);
   else if (p.status === 429) await message("warning","Terlalu banyak percobaan, coba lagi beberapa saat");
   else if (p.status === 404 || p.status === 401) await message("error", options.errorTitle ?? "Permintaan gagal", p.message);
   else {
@@ -91,6 +91,11 @@ export const alert = {
   warning: (title: string,text?:string) => message("warning",title,text),
   info: (title: string,text?:string) => message("info",title,text),
   toast, validation, loading, close, withLoading, handleError,
+  isOpen: () => Swal.isVisible(),
+  form(title:string,host:HTMLElement,wide:boolean,ready:()=>void) {
+    return fire({titleText:title,html:host,showCloseButton:true,closeButtonAriaLabel:"Tutup",showConfirmButton:false,
+      customClass:{container:"store-alert-layer",popup:"store-alert pos-sheet"+(wide?" pos-sheet-wide":"")},didOpen:ready});
+  },
   photo(title:string,url:string) {return fire({titleText:title,imageUrl:url,imageAlt:title,confirmButtonText:"Tutup"});},
   panel(title: string, variant: string, mount: (element: HTMLElement) => void) {
     const content = document.createElement("div");

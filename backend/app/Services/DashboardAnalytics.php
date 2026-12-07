@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
-use App\Models\Order;
 use App\Models\ProductUnit;
 use App\Models\StockMovement;
 use Carbon\CarbonImmutable;
@@ -14,6 +13,11 @@ use Illuminate\Support\Facades\Storage;
 class DashboardAnalytics
 {
     public function __construct(private SalesReport $sales) {}
+
+    public function channel(?string $channel): void
+    {
+        $this->sales->channel = $channel;
+    }
 
     public function stats(CarbonImmutable $day): array
     {
@@ -27,11 +31,11 @@ class DashboardAnalytics
         $hourly = $this->series($day, $end, 'hour');
         $daily = $this->series($day->subDays(6), $end, 'day');
 
-        $work = Order::query()->whereIn('status', [OrderStatus::Pending->value, OrderStatus::Processing->value])
+        $work = $this->sales->orders()->whereIn('status', [OrderStatus::Pending->value, OrderStatus::Processing->value])
             ->selectRaw('status, COUNT(*) AS amount')->groupBy('status')->pluck('amount', 'status');
 
         $queueDay = $this->bucket('created_at', 'day');
-        $queue = Order::query()->toBase()
+        $queue = $this->sales->orders()->toBase()
             ->whereIn('status', [OrderStatus::Pending->value, OrderStatus::Processing->value])
             ->where('created_at', '>=', $day->subDays(6)->utc())->where('created_at', '<', $end->utc())
             ->selectRaw("status, {$queueDay} AS bucket, COUNT(*) AS amount")
@@ -103,7 +107,7 @@ class DashboardAnalytics
 
     public function recentOrders(CarbonImmutable $day, string $period): array
     {
-        $query = Order::query()->latest('created_at')->latest('id');
+        $query = $this->sales->orders()->latest('created_at')->latest('id');
         if ($period !== 'all') {
             $from = $period === 'today' ? $day : $day->subDays(6);
             $query->where('created_at', '>=', $from->utc())->where('created_at', '<', $day->addDay()->utc());

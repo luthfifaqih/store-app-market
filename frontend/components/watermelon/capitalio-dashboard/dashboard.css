@@ -1,0 +1,100 @@
+.capitalio-dashboard {
+  --radius: 0.5rem;
+  --background: #ffffff;
+  --foreground: oklch(0.145 0 0);
+  --card: #ffffff;
+  --card-foreground: oklch(0.145 0 0);
+  --card-hover: oklch(0.97 0 0);
+  --popover: #ffffff;
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.613082 0.211962 256.3304);
+  --primary-foreground: #ffffff;
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.574 0.232 29.36);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --input-addon-foreground: oklch(0.556 0 0);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: #7466F6;
+  --chart-3: #FF7A00;
+  --chart-4: #00DA92;
+  --chart-5: #E10B05;
+  --dashboard-icon-bg: conic-gradient(from 90deg, #5e5959 0%, #413f3f 6.25%, #242424 12.5%, #1d1b1b 28.481%, #2c2a2a 31.034%, #3b3838 33.588%, #585656 38.694%, #3e3c3c 46.951%, #242222 55.208%, #353232 62.885%, #464242 70.562%, #353333 76.351%, #242424 82.14%, #413f3f 91.07%, #5e5959 100%);
+  --dashboard-icon-shadow: 1px 1px 0 rgb(0 0 0 / 25%);
+  --sidebar: #ffffff;
+  --sidebar-foreground: oklch(0.32 0 0);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: oklch(0.95 0 0);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: oklch(0.9 0 0);
+  --sidebar-ring: var(--primary);
+  --sidebar-muted: oklch(0.556 0 0);
+  --sidebar-muted-foreground: oklch(0.6068 0 0);
+  --sidebar-badge: oklch(0.93 0 0);
+  --sidebar-divider: rgb(0 0 0 / 10%);
+  --sidebar-active-shadow: inset 0 0 4px 2px rgb(0 0 0 / 3%), 0 0 5px rgb(0 0 0 / 10%);
+  --premium-from: #efe189;
+  --premium-mid: #ebc745;
+  --premium-to: #e7ad00;
+  --premium-foreground: #5a3300;
+}
+
+.capitalio-dashboard .dashboard-icon-badge {
+  background-image: var(--dashboard-icon-bg);
+  box-shadow: var(--dashboard-icon-shadow);
+}
+
+.capitalio-dashboard .dashboard-dot-grid {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--foreground) 12%, transparent) 0.0625rem,
+    transparent 0.0625rem
+  );
+  background-size: 1.5rem 1.5rem;
+}
+
+
+.admin-stage:has(.capitalio-dashboard) {
+  background: #f6f7f9;
+  --admin-shell: white;
+  --admin-nav-active: #edf2fa;
+  --admin-action: #215fbb;
+  --admin-card-radius: 9px;
+  --admin-border: #e4e6eb;
+  --admin-card-shadow: 0 1px 3px rgb(30 38 50 / 5%);
+}
+.admin-stage:has(.capitalio-dashboard) .admin-frame {
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  min-height: 100dvh;
+  box-shadow: none;
+}
+.admin-stage:has(.capitalio-dashboard) { padding: 0; }
+.admin-stage:has(.capitalio-dashboard) .admin-main { background: #f8f9fb; min-height: 85vh; padding-top: 20px; }
+.capitalio-dashboard .admin-dashboard-heading { flex-wrap: wrap; align-items: center; }
+.capitalio-dashboard .admin-dashboard-heading h1 { margin-right: auto; }
+.capitalio-summary { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,165px),1fr)); }
+.capitalio-metric { background: var(--card); border: 1px solid var(--border); padding: 16px; border-radius: 8px; box-shadow: inset 4px 0 4px rgb(0 0 0 / 1%); }
+.capitalio-metric-header, .capitalio-comparison { display: flex; align-items: center; gap: 8px; }
+.capitalio-metric-header h2 { font-size: 14px; font-weight: 600; }
+.capitalio-metric-header .dashboard-icon-badge { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 8px; color: white; }
+.capitalio-metric > strong { display: block; margin: 15px 0 5px; font-size: clamp(18px,1.6vw,26px); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.capitalio-comparison small { color: var(--muted-foreground); font-size: 11px; }
+.capitalio-trend { height: 42px; margin-top: 12px; color: var(--chart-1); }
+.capitalio-metric:nth-child(2) .capitalio-trend { color: var(--chart-2); }
+.capitalio-metric:nth-child(3) .capitalio-trend { color: var(--chart-3); }
+.capitalio-metric:nth-child(4) .capitalio-trend { color: var(--chart-5); }
+.capitalio-metric:nth-child(5) .capitalio-trend { color: var(--chart-4); }
+@media(min-width: 1024px) {
+  .capitalio-dashboard .admin-dashboard-grid { grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); grid-template-rows: auto; }
+  .capitalio-dashboard .admin-dashboard-grid > * { grid-column: auto; grid-row: auto; }
+  .capitalio-dashboard .admin-best-sellers { grid-column: 1 / -1; }
+}

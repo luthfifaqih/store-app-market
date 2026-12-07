@@ -29,6 +29,7 @@ const productSchema = z.object({
 });
 const priceSchema = z.number().int().min(1, "Isi harga dalam Rupiah.").max(100_000_000);
 const unitSchema = z.object({
+  barcode: z.string().max(64).optional(),
   name: z.string().trim().min(1, "Isi nama satuan.").max(80),
   price: priceSchema, fractional: z.boolean(), active: z.boolean(),
   tiers: z.array(z.object({
@@ -170,7 +171,7 @@ function ProductForm({ product, saved, close }: EditorActions & { product?: Prod
 function UnitForm({ product, unit, saved, close }: EditorActions & { product: Product; unit?: Unit }) {
   type Values = z.infer<typeof unitSchema>;
   const form = useAlertForm<Values>({ resolver: zodResolver(unitSchema), defaultValues: {
-    name: unit?.name ?? "", price: unit?.price, fractional: unit?.fractional ?? false, active: unit?.active ?? true,
+    barcode: unit?.barcode ?? "", name: unit?.name ?? "", price: unit?.price, fractional: unit?.fractional ?? false, active: unit?.active ?? true,
     tiers: unit?.tiers ?? [],
   } });
   const tiers = useFieldArray({ control: form.control, name: "tiers" });
@@ -185,6 +186,8 @@ function UnitForm({ product, unit, saved, close }: EditorActions & { product: Pr
     })}>
       <Field label="Nama satuan" error={form.formState.errors.name?.message}><Input placeholder="kg atau kemasan 5 kg" {...form.register("name")} /></Field>
       <Field label="Harga eceran (Rp)" error={form.formState.errors.price?.message}><Input type="number" min="1" max="100000000" {...form.register("price", { valueAsNumber: true })} /></Field>
+      <Field label="Barcode satuan" error={form.formState.errors.barcode?.message}><Input {...form.register("barcode")} /></Field>
+      <Button variant="outline" onClick={() => form.setValue("barcode", "PS-" + crypto.randomUUID().slice(0, 18), {shouldDirty:true})}>Buat kode internal</Button>
       {unit ? <p className="text-sm">{unit.fractional ? "Jumlah desimal diperbolehkan" : "Jumlah bilangan bulat"}</p> :
         <label className="flex gap-2 text-sm"><input type="checkbox" {...form.register("fractional")} /> Izinkan jumlah desimal</label>}
       <label className="flex gap-2 text-sm"><input type="checkbox" {...form.register("active")} /> Satuan aktif</label>

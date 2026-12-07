@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminBannerController;
+use App\Http\Controllers\AdminCashSaleController;
 use App\Http\Controllers\AdminCatalogController;
 use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminOrderController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\AdminProductImageController;
 use App\Http\Controllers\AdminSalesController;
 use App\Http\Controllers\AdminSessionController;
 use App\Http\Controllers\AdminSettingsController;
+use App\Http\Controllers\CashierAccountController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\GuestCartController;
 use App\Http\Controllers\GuestOrderController;
@@ -16,6 +18,8 @@ use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\PrivateResponse;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
+
+require __DIR__.'/pos.php';
 
 Route::prefix('cart')->middleware('throttle:cart')->group(function (): void {
     Route::post('/', [GuestCartController::class, 'store'])->middleware('throttle:cart-create');
@@ -44,7 +48,11 @@ Route::post('orders/proof', [GuestOrderController::class, 'proof'])->middleware(
 Route::prefix('admin')->middleware(PrivateResponse::class)->group(function (): void {
     Route::post('login', [AdminSessionController::class, 'login'])->middleware(['web', 'throttle:login']);
     Route::middleware([EnsureFrontendRequestsAreStateful::class, 'auth:sanctum', EnsureAdmin::class])->scopeBindings()->group(function (): void {
+        Route::get('users', [CashierAccountController::class, 'index']);
+        Route::post('users', [CashierAccountController::class, 'save']);
+        Route::patch('users/{user}', [CashierAccountController::class, 'save']);
         Route::get('dashboard', [AdminSalesController::class, 'dashboard']);
+        Route::post('cash-sales', AdminCashSaleController::class);
         Route::get('dashboard/analytics', [AdminSalesController::class, 'analytics']);
         Route::get('reports/sales', [AdminSalesController::class, 'report']);
         Route::get('reports/sales/export', [AdminSalesController::class, 'export']);

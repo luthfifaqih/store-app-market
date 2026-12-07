@@ -1,19 +1,21 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, Banknote, ClipboardList, PackageCheck, Boxes, TrendingUp } from "lucide-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api, rupiah } from "@/lib/api";
 import { dateWib, type Dashboard, type DashboardAnalytics } from "@/lib/admin";
 
 import type { Category } from "@/lib/types";
 import { Failure } from "@/components/feedback";
-import { ChangeBadge, ChartCard, Sparkline, StatCard } from "./charts";
+import { ChangeBadge, ChartCard, Sparkline } from "./charts";
 import { DataTable, EmptyState, ListItemCard, PillSelect, PillTabs, SkeletonCard, StatusBadge } from "./primitives";
 import { QuickStock } from "./quick-stock";
 import { initials } from "./topbar";
 import { ProductThumb } from "./product-thumb";
+
+import { DashboardPage, SummaryCard } from "@/components/watermelon/capitalio-dashboard/components/capitalio/dashboard-page";
 
 const salesPeriods = [{ value: "24h", label: "24J" }, { value: "7d", label: "7H" }, { value: "1m", label: "1B" }, { value: "1y", label: "1T" }] as const;
 const orderPeriods = [{ value: "today", label: "Hari ini" }, { value: "7d", label: "7 Hari" }, { value: "all", label: "Semua waktu" }] as const;
@@ -27,15 +29,17 @@ export function AdminDashboard() {
   const [salesPeriod, setSalesPeriod] = useState<typeof salesPeriods[number]["value"]>("7d");
   const [orderPeriod, setOrderPeriod] = useState<typeof orderPeriods[number]["value"]>("today");
   const [topPeriod, setTopPeriod] = useState<typeof topPeriods[number]["value"]>("7d");
+  const [channel,setChannel]=useState("");
   const [category, setCategory] = useState("");
   const overview = useQuery({
-    queryKey: ["admin", "dashboard"], queryFn: () => api<{ data: Dashboard }>("/admin/dashboard", "GET", undefined, true),
+    queryKey: ["admin", "dashboard",channel], queryFn: () => api<{ data: Dashboard }>("/admin/dashboard?channel="+channel, "GET", undefined, true),
     staleTime: 30_000,
   });
   const params = new URLSearchParams({ sales_period: salesPeriod, order_period: orderPeriod, top_period: topPeriod });
+  if(channel)params.set("channel",channel);
   if (category) params.set("category_id", category);
   const analytics = useQuery({
-    queryKey: ["admin", "dashboard", "analytics", salesPeriod, orderPeriod, topPeriod, category],
+    queryKey: ["admin", "dashboard", "analytics", salesPeriod, orderPeriod, topPeriod, category,channel],
     queryFn: () => api<{ data: DashboardAnalytics }>("/admin/dashboard/analytics?" + params, "GET", undefined, true),
     placeholderData: keepPreviousData, staleTime: 30_000,
   });
@@ -49,8 +53,8 @@ export function AdminDashboard() {
   const ready = !analyticsState && data;
   const stock = summary?.low_stock.slice(0, 4) ?? [];
 
-  return <div className="admin-dashboard">
-    <header className="admin-dashboard-heading"><h1>Dashboard</h1>{summary && <p>{dateWib(summary.today)} · WIB</p>}</header>
+  return <DashboardPage>
+    <header className="admin-dashboard-heading"><h1>Dashboard</h1><PillSelect label="Saluran penjualan" value={channel} onChange={setChannel} options={[{value:"",label:"Semua saluran"},{value:"online",label:"Online"},{value:"pos",label:"Kasir"}]}/>{summary && <p>{dateWib(summary.today)} · WIB</p>}</header>
     {overview.isPending || analytics.isPending ? <div className="admin-stat-skeletons">{Array.from({ length: 5 }, (_, i) => <SkeletonCard key={i} />)}</div>
       : overview.isError ? <Failure error={overview.error} retry={() => overview.refetch()} />
       : analytics.isError ? <Failure error={analytics.error} retry={() => analytics.refetch()} />
@@ -107,38 +111,19 @@ export function AdminDashboard() {
         </DataTable> : <EmptyState>Belum ada produk terjual pada pilihan ini.</EmptyState>)}
       </section>
     </div>
-  </div>;
+  </DashboardPage>;
 }
 
 function Stats({ overview, data }: { overview: Dashboard; data: DashboardAnalytics }) {
-  const track = useRef<HTMLDivElement>(null);
-  const [offset, setOffset] = useState(0);
   const trends = data.stat_trends;
   const pending = trends.pending.map((point) => point.value);
   const processing = trends.processing.map((point) => point.value);
   const cards = [
-    { title: "Penjualan Hari Ini", value: rupiah(overview.sales_today.total), label: "Total penjualan", change: percent(overview.sales_today.total, data.sales_yesterday), values: trends.today, tone: "solid" },
-    { title: "Pesanan Baru", value: number.format(overview.pending_count), label: "Menunggu konfirmasi", change: dailyChange(pending), values: pending, tone: "lavender" },
-    { title: "Pesanan Diproses", value: number.format(data.processing_count), label: "Sedang disiapkan", change: dailyChange(processing), values: processing, tone: "pink" },
-    { title: "Stok Menipis", value: number.format(overview.low_stock_count), label: "Satuan stok rendah", change: dailyChange(data.low_stock_trend), values: data.low_stock_trend, tone: "yellow" },
-    { title: "Pendapatan Bulan Ini", value: rupiah(data.sales_month.total), label: "Total bulan berjalan", change: percent(data.sales_month.total, data.sales_previous_month), values: trends.month, tone: "blue" },
+    { title: "Penjualan Hari Ini", value: rupiah(overview.sales_today.total), label: "Total penjualan", change: percent(overview.sales_today.total, data.sales_yesterday), values: trends.today, icon: Banknote },
+    { title: "Pesanan Baru", value: number.format(overview.pending_count), label: "Menunggu konfirmasi", change: dailyChange(pending), values: pending, icon: ClipboardList },
+    { title: "Pesanan Diproses", value: number.format(data.processing_count), label: "Sedang disiapkan", change: dailyChange(processing), values: processing, icon: PackageCheck },
+    { title: "Stok Menipis", value: number.format(overview.low_stock_count), label: "Satuan stok rendah", change: dailyChange(data.low_stock_trend), values: data.low_stock_trend, icon: Boxes },
+    { title: "Pendapatan Bulan Ini", value: rupiah(data.sales_month.total), label: "Total bulan berjalan", change: percent(data.sales_month.total, data.sales_previous_month), values: trends.month, icon: TrendingUp },
   ] as const;
-  const ordered = [...cards.slice(offset), ...cards.slice(0, offset)];
-
-  function advance() {
-    const element = track.current;
-    if (!element) return;
-    const max = element.scrollWidth - element.clientWidth;
-    if (max < 2) {
-      setOffset((current) => (current + 1) % cards.length);
-    } else {
-      const step = element.firstElementChild?.getBoundingClientRect().width ?? element.clientWidth;
-      element.scrollTo({ left: element.scrollLeft >= max - 3 ? 0 : Math.min(max, element.scrollLeft + step + 9) });
-    }
-  }
-
-  return <section aria-label="Statistik toko" className="admin-stat-region">
-    <div className="admin-stat-track" ref={track} tabIndex={0} role="region" aria-label="Kartu statistik toko">{ordered.map((card) => <StatCard key={card.title} {...card} />)}</div>
-    <button type="button" className="admin-stat-next" aria-label="Kartu statistik berikutnya" onClick={advance}><ChevronRight size={19} aria-hidden /></button>
-  </section>;
+  return <section aria-label="Statistik toko" className="capitalio-summary">{cards.map(card => <SummaryCard key={card.title} {...card} />)}</section>;
 }

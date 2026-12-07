@@ -1,5 +1,6 @@
 "use client";
 
+import { methodName } from "@/lib/payment-method";
 import { alert } from "@/lib/alert";
 
 import { useActionMutation, useAlertForm } from "@/lib/alert/hooks";
@@ -57,7 +58,7 @@ export function Tracking({ initialCode }: { initialCode: string }) {
         <dl className="shop-review">
           <div><dt>Penerima</dt><dd>{order.customer_name}</dd></div>
           <div><dt>Pengiriman</dt><dd>{order.fulfillment === "pickup" ? "Ambil di toko" : order.zone_name ?? "Diantar"}</dd>{order.address && <dd>{order.address}</dd>}</div>
-          <div><dt>Pembayaran</dt><dd>{order.payment_method === "cod" ? "COD" : "Transfer bank"} <StatusBadge status={order.payment_status} /></dd></div>
+          <div><dt>Pembayaran</dt><dd>{methodName[order.payment_method]} <StatusBadge status={order.payment_status} /></dd></div>
           {order.note && <div><dt>Catatan</dt><dd>{order.note}</dd></div>}
         </dl>
         <OrderSummary quote={order} showItems />

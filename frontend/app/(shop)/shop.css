@@ -34,6 +34,8 @@
 .shop-footer nav { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .shop-footer nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ui-action); font-weight: 650; }
 .shop-contact { display: grid; gap: 5px; align-content: start; justify-items: start; }
+.shop-footer .shop-contact { min-width: 0; }
+.shop-footer-map { width: 100%; max-width: 600px; height: auto; aspect-ratio: 4 / 3; border: 0; border-radius: 12px; }
 .shop-button-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-weight: 700; color: var(--ui-action); }
 .shop-whatsapp { position: fixed; right: max(13px, calc((100vw - 1240px) / 2)); bottom: calc(var(--shop-nav-height) + env(safe-area-inset-bottom) + 12px); z-index: 32; width: 50px; height: 50px; color: var(--shop-mint-text); background: var(--shop-mint); box-shadow: 0 5px 16px rgb(42 34 69 / .14); }
 .shop-price { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; color: var(--ui-ink); font-variant-numeric: tabular-nums; }

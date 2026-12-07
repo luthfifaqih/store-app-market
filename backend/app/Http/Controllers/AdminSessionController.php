@@ -13,7 +13,7 @@ class AdminSessionController extends Controller
 {
     public function login(LoginRequest $request): AdminResource
     {
-        if (! Auth::guard('web')->attempt([...$request->validated(), 'role' => 'admin'])) {
+        if (! Auth::guard('web')->attempt([...$request->validated(), 'active' => true, 'role' => ['admin', 'kasir']])) {
             throw ValidationException::withMessages(['email' => 'Email atau kata sandi admin salah.']);
         }
 

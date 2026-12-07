@@ -1,11 +1,12 @@
 export type Staff = { id: number; name: string; email: string };
 export type StoreProfile = {
+  pos_rounding:number; pos_discount_limit:number; pos_return_days:number; receipt_width:number; receipt_footer:string|null; qris_url:string|null;
   name: string; address: string | null; phone: string | null; whatsapp: string | null;
   low_stock_threshold: number; transfer_bank: string | null; transfer_account: string | null; transfer_holder: string | null;
 };
 export type SaleTotals = { orders: number; subtotal: number; shipping_fee: number; total: number };
 export type Sale = {
-  id: number; code: string; customer_name: string; payment_method: "cod" | "transfer"; fulfillment: "pickup" | "delivery";
+  id: number; code: string; customer_name: string; payment_method: "cash" | "cod" | "transfer" | "debit" | "qris" | "split"; fulfillment: "pickup" | "delivery";
   subtotal: number; shipping_fee: number; total: number; completed_at: string;
 };
 export type Dashboard = {

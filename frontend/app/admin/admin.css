@@ -224,7 +224,6 @@
   .admin-best-sellers { grid-column: 1 / 3; grid-row: 2; }
 }
 
-.admin-login.admin-login { background: radial-gradient(ellipse at 20% 10%, var(--admin-lavender-light), transparent 66%), var(--admin-lavender); }
 :where(.admin-frame, .admin-dialog, .admin-login) [data-button-variant] { border-radius: 12px; transition: background var(--admin-motion), color var(--admin-motion); }
 :where(.admin-frame, .admin-dialog, .admin-login) [data-button-variant="default"] { background: var(--admin-action); color: var(--admin-on-dark); }
 :where(.admin-frame, .admin-dialog, .admin-login) [data-button-variant="default"]:hover { background: var(--admin-action-hover); }
@@ -276,10 +275,49 @@ body:has(:is(.admin-frame, .admin-login, .admin-loading)) :is(.store-header, .st
 .admin-tile { display: grid; align-content: start; gap: 7px; padding: 17px; min-width: 0; }
 .admin-tile p { font-size: 13px; font-weight: 550; }
 .admin-tile strong { font-size: clamp(17px, 2vw, 26px); font-weight: 650; line-height: 1.1; overflow-wrap: anywhere; }
-.admin-login { display: grid; place-items: center; padding: 20px; }
-.admin-login-inner { width: min(100%, 410px); }
-.admin-login-brand { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; font-size: 20px; }
-.admin-login h1 { font-size: 27px; font-weight: 700; margin-bottom: 15px; }
+.admin-login {
+  --admin-action: #197342;
+  --admin-action-hover: #105832;
+  --admin-muted: #58685e;
+  --admin-ink: #162f21;
+  --admin-control-border: #bdcec2;
+  background: #edf2e9;
+  display: grid;
+  padding: clamp(8px, 2vw, 28px);
+}
+.admin-login-inner {
+  border-radius: clamp(20px, 3vw, 38px);
+  background: linear-gradient(160deg, #125837, #267849) top / 100% 65% no-repeat, #fafbf6;
+  padding: clamp(18px, 3vw, 46px) clamp(20px, 5vw, 84px) clamp(26px, 4vw, 60px);
+  display: flex;
+  flex-direction: column;
+}
+.admin-login-header, .admin-login-content { width: min(100%, 1180px); margin-inline: auto; }
+.admin-login-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.admin-login .admin-login-brand, .admin-login-back { display: inline-flex; align-items: center; gap: 8px; color: white; min-height: 44px; }
+.admin-login-brand { font-weight: 700; letter-spacing: -.04em; font-size: clamp(16px, 2vw, 22px); }
+.admin-login-back { font-size: 13px; }
+.admin-login-back:hover { text-decoration: underline; }
+.admin-login-content { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; align-content: center; align-items: center; gap: clamp(24px, 6vw, 100px); padding-block: 30px; }
+.admin-login-intro { color: white; }
+.admin-login-intro p { font-size: clamp(38px, 4.8vw, 72px); font-weight: 650; letter-spacing: -.055em; line-height: 1.04; }
+.admin-login-intro span { display: block; margin-top: 14px; }
+.admin-login-intro img { display: block; width: min(87%, 390px); height: auto; margin: 18px auto 0; }
+.admin-login .panel { padding: clamp(24px, 3.8vw, 54px); border-radius: 28px; box-shadow: 0 22px 55px #173d251a; background: white; }
+.admin-login h1 { color: var(--admin-ink); font-size: clamp(30px, 3vw, 46px); line-height: 1.15; font-weight: 650; letter-spacing: -.055em; }
+.admin-login-hint { margin: 10px 0 32px; color: var(--admin-muted); }
+.admin-login .form-stack { gap: 22px; }
+.admin-login .control, .admin-login button[type="submit"] { min-height: 48px; }
+.admin-login :focus-visible { outline: 3px solid #84bf68; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .admin-login-inner { background-size: 100% 54%; }
+  .admin-login-content { grid-template-columns: 1fr; align-content: start; padding-block: 24px 0; gap: 22px; }
+  .admin-login-intro { display: grid; grid-template-columns: 1fr 32%; column-gap: 6px; align-items: center; }
+  .admin-login-intro p { font-size: clamp(30px, 7vw, 44px); }
+  .admin-login-intro span { margin-top: 8px; font-size: 13px; }
+  .admin-login-intro img { grid-column: 2; grid-row: 1 / 3; width: 100%; margin: 0; }
+  .admin-login .panel { border-radius: 20px; }
+}
 .admin-pill-tabs a { display: inline-flex; align-items: center; border: 1px solid var(--admin-control-border); border-radius: 999px; min-height: 36px; padding: 4px 11px; background: var(--admin-surface); color: var(--admin-muted); font-size: 12px; font-weight: 650; transition: background var(--admin-motion); }
 .admin-pill-tabs a:hover { background: var(--admin-control); }
 .admin-pill-tabs a[aria-current="page"] { color: var(--admin-on-dark); background: var(--admin-dark); border-color: var(--admin-dark); }

@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartNoAxesColumn, ClipboardList, CreditCard, History, Image, LayoutDashboard, LogOut, Package, Settings, ShoppingBasket, Tags, Truck } from "lucide-react";
+import { Users, ChartNoAxesColumn, ClipboardList, CreditCard, History, Image, LayoutDashboard, LogOut, Package, Settings, ShoppingBasket, Tags, Truck } from "lucide-react";
 
 export const adminMenu = [
   { path: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { path: "/kasir", label: "Buka Kasir", icon: ShoppingBasket },
+  { path: "/admin/pengguna", label: "Pengguna", icon: Users },
   { path: "/admin/produk", label: "Produk", icon: Package },
   { path: "/admin/kategori", label: "Kategori", icon: Tags },
   { path: "/admin/stok", label: "Stok", icon: History },

@@ -43,6 +43,11 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function cashier(): static
+    {
+        return $this->state(['role' => 'kasir']);
+    }
+
     public function admin(): static
     {
         return $this->state(['role' => 'admin']);

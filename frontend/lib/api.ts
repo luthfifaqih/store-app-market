@@ -59,7 +59,7 @@ export async function downloadProof(id: number): Promise<void> {
   saveDownload(blob, "bukti-transfer-" + id + "." + extension);
 }
 
-export async function downloadSalesCsv(period: { from: string; to: string }): Promise<void> {
+export async function downloadSalesCsv(period: { from: string; to: string; channel?:string }): Promise<void> {
   const result = await fetch(origin + "/api/admin/reports/sales/export?" + new URLSearchParams(period), { credentials: "include", cache: "no-store", headers: { Accept: "text/csv" } });
   if ([401,419].includes(result.status)) await sessionExpired(new ApiError(result.status, "Sesi berakhir."));
   if (!result.ok) throw new ApiError(result.status, "Laporan penjualan gagal diunduh.");
